@@ -31,6 +31,33 @@
       overflow-x: hidden;
     }
 
+    /* Floating Play/Pause Song Button */
+    .music-toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 20;
+      border: 1px solid var(--border);
+      background: rgba(26, 18, 44, 0.85);
+      backdrop-filter: blur(12px);
+      color: var(--ink);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-family: "Fredoka", sans-serif;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .music-toggle:hover {
+      transform: translateY(-2px);
+      border-color: var(--pink);
+    }
+    .music-toggle.playing {
+      border-color: var(--pink);
+      box-shadow: 0 0 20px rgba(255, 107, 166, 0.35);
+    }
+
     /* Hide/show pages cleanly */
     .page {
       display: none;
@@ -135,7 +162,7 @@
       animation: floatSlow 5s ease-in-out infinite alternate;
     }
     .c1 { top: 8%; left: 7%; }
-    .c2 { top: 10%; right: 8%; animation-delay: 1s; }
+    .c2 { top: 64px; right: 8%; animation-delay: 1s; }
     .c3 { bottom: 9%; left: 9%; animation-delay: 1.8s; }
     .c4 { bottom: 8%; right: 8%; animation-delay: 0.6s; }
     @keyframes floatSlow {
@@ -172,9 +199,9 @@
        PAGE 2: INSIDE PHOTOS, MESSAGES & BIG HEART
        ========================================= */
     .inside-wrap {
-      max-width: 820px;
+      max-width: 860px;
       margin: 0 auto;
-      padding: 40px 20px 80px;
+      padding: 64px 20px 80px;
       display: grid;
       gap: 36px;
     }
@@ -193,13 +220,16 @@
       color: var(--muted);
     }
 
-    /* Polaroid Photo Grid */
+    /* 5-Frame Polaroid Photo Grid */
     .photo-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
       gap: 24px;
     }
     .polaroid {
+      flex: 1 1 230px;
+      max-width: 260px;
       background: rgba(255, 255, 255, 0.94);
       padding: 12px 12px 18px;
       border-radius: 16px;
@@ -308,6 +338,10 @@
 </head>
 <body>
 
+  <!-- Play / Pause Background Song Button -->
+  <button class="music-toggle" id="musicBtn" type="button" aria-pressed="false">🎵 Play Song</button>
+  <audio id="bgSong" src="song.mp3" loop preload="metadata"></audio>
+
   <!-- Sparkles (shown only on Page 2) -->
   <div class="sparkle-layer" id="sparkleLayer"></div>
 
@@ -338,19 +372,41 @@
         <p>Scrolling down with all my love, just for your special day.</p>
       </div>
 
-      <!-- Photo Slots (Replace with <img src="photo1.jpg" alt="Us"> later) -->
+      <!-- 5 Polaroid Photo Slots -->
       <div class="photo-grid">
         <div class="polaroid">
-          <div class="photo-slot">Add photo 1 here 📸</div>
+          <div class="photo-slot">
+            <img src="pic1.jpg" alt="Memory 1" />
+          </div>
           <div class="caption">My favorite smile 💕</div>
         </div>
+
         <div class="polaroid">
-          <div class="photo-slot">Add photo 2 here 📸</div>
+          <div class="photo-slot">
+            <img src="pic2.jpg" alt="Memory 2" />
+          </div>
           <div class="caption">Partners in crime 🐼🐱</div>
         </div>
+
         <div class="polaroid">
-          <div class="photo-slot">Add photo 3 here 📸</div>
+          <div class="photo-slot">
+            <img src="pic3.jpg" alt="Memory 3" />
+          </div>
           <div class="caption">Core memory forever ✨</div>
+        </div>
+
+        <div class="polaroid">
+          <div class="photo-slot">
+            <img src="pic4.jpg" alt="Memory 4" />
+          </div>
+          <div class="caption">Pure chaos &amp; laughs 😂</div>
+        </div>
+
+        <div class="polaroid">
+          <div class="photo-slot">
+            <img src="pic5.jpg" alt="Memory 5" />
+          </div>
+          <div class="caption">Forever grateful for you 🎀</div>
         </div>
       </div>
 
@@ -378,6 +434,29 @@
     const page1 = document.getElementById("page1");
     const page2 = document.getElementById("page2");
     const sparkleLayer = document.getElementById("sparkleLayer");
+    const bgSong = document.getElementById("bgSong");
+    const musicBtn = document.getElementById("musicBtn");
+
+    function updateMusicUI(isPlaying) {
+      musicBtn.textContent = isPlaying ? "⏸ Pause Song" : "🎵 Play Song";
+      musicBtn.classList.toggle("playing", isPlaying);
+      musicBtn.setAttribute("aria-pressed", String(isPlaying));
+    }
+
+    musicBtn.addEventListener("click", async () => {
+      if (bgSong.paused) {
+        try {
+          await bgSong.play();
+          updateMusicUI(true);
+        } catch (err) {
+          musicBtn.textContent = "⚠️ Add song.mp3";
+          setTimeout(() => updateMusicUI(false), 2000);
+        }
+      } else {
+        bgSong.pause();
+        updateMusicUI(false);
+      }
+    });
 
     // Generate twinkling sparkles once for Page 2
     const symbols = ["✨", "⭐", "⋆", "✦", "💖"];
